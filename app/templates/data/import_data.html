@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="dashboard-header">
+    <div>
+        <h1>Импорт CSV-файла</h1>
+        <p>
+            Загрузите CSV-файл с сетевыми событиями. После импорта система автоматически
+            добавит события в базу данных и запустит первичный анализ.
+        </p>
+    </div>
+</section>
+
+<div class="panel-grid">
+    <div class="panel-card">
+        <h2>Загрузка данных</h2>
+        <p class="muted-text">
+            Поддерживаются CSV-файлы с колонками source_name, action_type, destination.
+            Также система может обработать src_ip, dst_ip, label, class.
+        </p>
+
+        {% if error %}
+            <div class="error-box">{{ error }}</div>
+        {% endif %}
+
+        {% if success %}
+            <div class="success-box">{{ success }}</div>
+        {% endif %}
+
+        <form method="post" action="/import" enctype="multipart/form-data" class="upload-form">
+            <label class="form-label">Выберите CSV-файл</label>
+            <input class="file-input" type="file" name="file" accept=".csv" required>
+
+            <label class="checkbox-row">
+                <input type="checkbox" name="delete_after_import" value="true">
+                <span>Удалить файл после успешного импорта</span>
+            </label>
+
+            <button type="submit" class="primary-btn">
+                Импортировать и запустить автоанализ
+            </button>
+        </form>
+    </div>
+
+    <div class="panel-card">
+        <div class="card-title-row">
+            <div>
+                <h2>Загруженные файлы</h2>
+                <p class="muted-text">Здесь отображаются CSV-файлы, сохраненные на сервере.</p>
+            </div>
+
+            {% if role == "admin" and files %}
+            <form method="post" action="/files/delete-all">
+                <button type="submit" class="danger-btn">Удалить все</button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% if files %}
+        <table class="log-table">
+            <thead>
+                <tr>
+                    <th>Файл</th>
+                    <th>Размер</th>
+                    <th>Дата изменения</th>
+                    {% if role == "admin" %}
+                    <th>Действие</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in files %}
+                <tr>
+                    <td>{{ file.name }}</td>
+                    <td>{{ file.size }} байт</td>
+                    <td>{{ file.modified }}</td>
+                    {% if role == "admin" %}
+                    <td>
+                        <form method="post" action="/files/delete/{{ file.name }}">
+                            <button type="submit" class="danger-btn small-btn">Удалить</button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <div class="empty-state">
+                <h3>Файлов пока нет</h3>
+                <p>После загрузки CSV-файлы появятся в этом списке.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

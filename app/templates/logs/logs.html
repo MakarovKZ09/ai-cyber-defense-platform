@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="dashboard-header">
+    <div>
+        <h1>Журнал системы</h1>
+        <p>
+            История действий пользователей, импорта CSV, анализа событий
+            и внутренних процессов платформы.
+        </p>
+    </div>
+</section>
+
+<div class="panel-card">
+    <div class="card-title-row">
+        <div>
+            <h2>Логи безопасности</h2>
+            <p class="muted-text">
+                Администратор видит все действия, остальные пользователи — только свои.
+            </p>
+        </div>
+    </div>
+
+    <form method="get" action="/logs" class="filter-form">
+        <div>
+            <label class="form-label">Тип действия</label>
+            <select name="action">
+                <option value="all" {% if action_filter == "all" %}selected{% endif %}>
+                    Все действия
+                </option>
+
+                {% for item in actions %}
+                <option value="{{ item }}" {% if action_filter == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="primary-btn">
+            Применить
+        </button>
+
+        <a href="/logs" class="secondary-link">
+            Сбросить
+        </a>
+    </form>
+
+    {% if logs %}
+    <div class="table-wrap">
+        <table class="log-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Пользователь</th>
+                    <th>Действие</th>
+                    <th>Описание</th>
+                    <th>Время</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.id }}</td>
+
+                    <td>
+                        {% if log.user_id %}
+                            #{{ log.user_id }}
+                        {% else %}
+                            system
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <strong>{{ log.action }}</strong>
+                    </td>
+
+                    <td class="payload-cell">
+                        {{ log.details }}
+                    </td>
+
+                    <td>
+                        {{ log.timestamp }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>Логи пока отсутствуют</h3>
+            <p>
+                После входа пользователей, импорта CSV и анализа событий
+                здесь появится история действий.
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Пользователи{% endblock %}
+
+{% block content %}
+<section class="dashboard-header">
+    <div>
+        <h1>Управление пользователями</h1>
+        <p>
+            Администратор может просматривать пользователей, менять роли
+            и блокировать учетные записи.
+        </p>
+    </div>
+</section>
+
+<div class="panel-card">
+    <div class="card-title-row">
+        <div>
+            <h2>Список пользователей</h2>
+            <p class="muted-text">
+                Доступные роли: guest, analyst, admin.
+            </p>
+        </div>
+    </div>
+
+    {% if users %}
+    <div class="table-wrap">
+        <table class="log-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Пользователь</th>
+                    <th>Email</th>
+                    <th>Роль</th>
+                    <th>Статус</th>
+                    <th>Создан</th>
+                    <th>Сменить роль</th>
+                    <th>Активность</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+
+                    <td>
+                        <strong>{{ user.username }}</strong><br>
+                        <span class="muted-text">{{ user.full_name }}</span>
+                    </td>
+
+                    <td>{{ user.email }}</td>
+
+                    <td>
+                        <span class="badge badge-new">
+                            {{ user.role_label }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if user.is_active %}
+                            <span class="badge badge-processed">Активен</span>
+                        {% else %}
+                            <span class="badge badge-critical">Заблокирован</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ user.created_at }}</td>
+
+                    <td>
+                        <form method="post" action="/users/change-role" style="display:flex; gap:8px; align-items:center;">
+                            <input type="hidden" name="target_user_id" value="{{ user.id }}">
+
+                            <select name="new_role" style="margin-bottom:0; min-width:140px;">
+                                <option value="guest" {% if user.role == "guest" %}selected{% endif %}>guest</option>
+                                <option value="analyst" {% if user.role == "analyst" %}selected{% endif %}>analyst</option>
+                                <option value="admin" {% if user.role == "admin" %}selected{% endif %}>admin</option>
+                            </select>
+
+                            <button type="submit" class="small-btn">
+                                Сохранить
+                            </button>
+                        </form>
+                    </td>
+
+                    <td>
+                        <form method="post" action="/users/toggle-active">
+                            <input type="hidden" name="target_user_id" value="{{ user.id }}">
+
+                            {% if user.is_active %}
+                                <button type="submit" class="danger-btn small-btn">
+                                    Заблокировать
+                                </button>
+                            {% else %}
+                                <button type="submit" class="small-btn">
+                                    Активировать
+                                </button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>Пользователей пока нет</h3>
+            <p>После регистрации пользователи появятся здесь.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

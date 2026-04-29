@@ -1,0 +1,5 @@
+source_name,action_type,destination
+192.168.1.10,normal,192.168.1.1
+192.168.1.25,brute_force,192.168.1.1
+192.168.1.30,port_scan,192.168.1.1
+192.168.1.40,sql_injection,web_server

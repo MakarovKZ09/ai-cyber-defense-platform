@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="dashboard-header">
+    <div>
+        <h1>События безопасности</h1>
+        <p>Импортированные CSV-события и внешние события, которые анализирует система.</p>
+    </div>
+
+    {% if role == "admin" %}
+    <form method="post" action="/events/clear">
+        <button type="submit" class="danger-btn">Очистить события</button>
+    </form>
+    {% endif %}
+</section>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span>Всего событий</span>
+        <strong>{{ total_events }}</strong>
+    </div>
+    <div class="stat-card">
+        <span>Новые</span>
+        <strong>{{ new_events }}</strong>
+    </div>
+    <div class="stat-card">
+        <span>Обработанные</span>
+        <strong>{{ processed_events }}</strong>
+    </div>
+    <div class="stat-card">
+        <span>Ошибки</span>
+        <strong>{{ error_events }}</strong>
+    </div>
+</div>
+
+<div class="panel-card">
+    <div class="card-title-row">
+        <div>
+            <h2>Журнал событий</h2>
+            <p class="muted-text">Показаны последние 300 событий. Используйте фильтры для поиска.</p>
+        </div>
+    </div>
+
+    <form method="get" action="/events" class="filter-form">
+        <div>
+            <label class="form-label">Статус</label>
+            <select name="status">
+                <option value="all" {% if status_filter == "all" %}selected{% endif %}>Все</option>
+                <option value="new" {% if status_filter == "new" %}selected{% endif %}>Новые</option>
+                <option value="processed" {% if status_filter == "processed" %}selected{% endif %}>Обработанные</option>
+                <option value="error" {% if status_filter == "error" %}selected{% endif %}>Ошибки</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="form-label">Тип события</label>
+            <select name="type">
+                <option value="all" {% if type_filter == "all" %}selected{% endif %}>Все</option>
+                {% for item in event_types %}
+                <option value="{{ item }}" {% if type_filter == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="primary-btn">Применить</button>
+        <a href="/events" class="secondary-link">Сбросить</a>
+    </form>
+
+    {% if events %}
+    <div class="table-wrap">
+        <table class="log-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Время</th>
+                    <th>Источник</th>
+                    <th>Тип события</th>
+                    <th>Назначение</th>
+                    <th>Статус</th>
+                    <th>Данные</th>
+                    {% if role == "admin" %}
+                    <th>Действие</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                <tr>
+                    <td>{{ event.id }}</td>
+                    <td>{{ event.timestamp }}</td>
+                    <td>
+                        <strong>{{ event.source_name }}</strong><br>
+                        <span class="muted-text">{{ event.source_type }}</span>
+                    </td>
+                    <td>{{ event.action_type }}</td>
+                    <td>{{ event.destination }}</td>
+                    <td>
+                        <span class="badge badge-{{ event.status }}">{{ event.status_label }}</span>
+                    </td>
+                    <td class="payload-cell">{{ event.raw_payload }}</td>
+                    {% if role == "admin" %}
+                    <td>
+                        <form method="post" action="/events/delete/{{ event.id }}">
+                            <button type="submit" class="danger-btn small-btn">Удалить</button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>Событий пока нет</h3>
+            <p>Загрузите CSV-файл на странице импорта, чтобы события появились здесь.</p>
+            <a href="/import" class="primary-btn">Перейти к импорту</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

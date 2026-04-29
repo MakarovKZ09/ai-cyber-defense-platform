@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Cyber Defense Platform{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css?v=3000') }}">
+</head>
+<body>
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="logo">
+            🛡️ <br>
+            AI Cyber
+        </div>
+
+        <p class="sidebar-subtitle">Defense Platform</p>
+
+        {% set role = request.cookies.get("role") %}
+
+        {% if request.cookies.get("user_id") %}
+            <a href="/" class="menu-link">🏠 Главная</a>
+            <a href="/dashboard" class="menu-link">📊 Панель</a>
+            <a href="/import" class="menu-link">📁 Анализ CSV</a>
+            <a href="/events" class="menu-link">📌 События</a>
+            <a href="/predictions" class="menu-link">🤖 Предсказания</a>
+
+            {% if role in ["admin", "analyst"] %}
+                <a href="/alerts" class="menu-link">🚨 Угрозы</a>
+                <a href="/logs" class="menu-link">📜 SOC-журнал</a>
+            {% endif %}
+
+            {% if role == "admin" %}
+                <a href="/users" class="menu-link">👥 Пользователи</a>
+            {% endif %}
+
+            <div style="margin-top: 30px;">
+                <a href="/logout" class="menu-link">🚪 Выйти</a>
+            </div>
+        {% else %}
+            <div style="margin-top: 30px;">
+                <a href="/login" class="menu-link">🔐 Войти</a>
+                <a href="/register" class="menu-link">📝 Регистрация</a>
+            </div>
+        {% endif %}
+
+        <div class="project-box" style="margin-top: 30px;">
+            <strong>Дипломный проект</strong><br><br>
+            AI + IDS + SOC
+        </div>
+    </aside>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+</body>
+</html>

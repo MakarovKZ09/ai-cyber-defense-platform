@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="dashboard-header">
+    <div>
+        <h1>Предсказания модели</h1>
+        <p>Результаты автоматического анализа событий и определение уровня риска.</p>
+    </div>
+
+    {% if role == "admin" %}
+    <form method="post" action="/predictions/clear">
+        <button type="submit" class="danger-btn">Очистить предсказания</button>
+    </form>
+    {% endif %}
+</section>
+
+<div class="panel-card">
+    <div class="card-title-row">
+        <div>
+            <h2>Результаты анализа</h2>
+            <p class="muted-text">
+                Здесь отображается класс события, вероятность и уровень риска.
+            </p>
+        </div>
+
+        <a href="/events" class="secondary-link">Перейти к событиям</a>
+    </div>
+
+    {% if predictions %}
+    <div class="table-wrap">
+        <table class="log-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Событие</th>
+                    <th>Класс</th>
+                    <th>Вероятность</th>
+                    <th>Риск</th>
+                    <th>Время анализа</th>
+                    {% if role == "admin" %}
+                    <th>Действие</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for prediction in predictions %}
+                <tr>
+                    <td>{{ prediction.id }}</td>
+                    <td>#{{ prediction.event_id }}</td>
+                    <td>
+                        <strong>{{ prediction.predicted_class_label }}</strong><br>
+                        <span class="muted-text">{{ prediction.predicted_class }}</span>
+                    </td>
+                    <td>{{ prediction.probability }}</td>
+                    <td>
+                        <span class="badge badge-{{ prediction.risk_level }}">
+                            {{ prediction.risk_level_label }}
+                        </span>
+                    </td>
+                    <td>{{ prediction.processed_at }}</td>
+                    {% if role == "admin" %}
+                    <td>
+                        <form method="post" action="/predictions/delete/{{ prediction.id }}">
+                            <button type="submit" class="danger-btn small-btn">Удалить</button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>Предсказаний пока нет</h3>
+            <p>Импортируйте CSV-файл, после чего система автоматически создаст результаты анализа.</p>
+            <a href="/import" class="primary-btn">Импортировать CSV</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

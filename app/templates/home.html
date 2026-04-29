@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+{% set role = request.cookies.get("role") %}
+
+<section class="dashboard-header">
+    <div>
+        <h1>AI Cyber Defense Platform</h1>
+        <p>
+            Интеллектуальная система обнаружения кибератак на основе искусственного интеллекта.
+            Платформа объединяет IDS, SOC-мониторинг, анализ событий безопасности,
+            предсказание угроз и централизованный журнал.
+        </p>
+    </div>
+</section>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span>Текущая роль</span>
+        <strong>
+            {% if role == "admin" %}Admin{% elif role == "researcher" %}Researcher{% else %}Guest{% endif %}
+        </strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Основная цель</span>
+        <strong>AI + IDS</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Контроль</span>
+        <strong>SOC</strong>
+    </div>
+</div>
+
+<div class="module-grid">
+    <a href="/dashboard" class="module-card">
+        <h3>📊 Панель управления</h3>
+        <p>Общая информация о системе и доступных возможностях.</p>
+    </a>
+
+    {% if role in ["admin", "researcher"] %}
+    <a href="/import" class="module-card">
+        <h3>📁 Импорт CSV</h3>
+        <p>Загрузка сетевых CSV-файлов для анализа.</p>
+    </a>
+
+    <a href="/events" class="module-card">
+        <h3>📌 События</h3>
+        <p>Просмотр импортированных и внешних событий.</p>
+    </a>
+
+    <a href="/predictions" class="module-card">
+        <h3>🤖 ML-предсказания</h3>
+        <p>Определение типа активности и уровня риска.</p>
+    </a>
+
+    <a href="/alerts" class="module-card">
+        <h3>🚨 Угрозы</h3>
+        <p>Предупреждения по критическим и подозрительным событиям.</p>
+    </a>
+
+    <a href="/live-monitor" class="module-card">
+        <h3>📡 Мониторинг</h3>
+        <p>Пошаговая обработка событий и демонстрация SOC-анализа.</p>
+    </a>
+
+    <a href="/logs" class="module-card">
+        <h3>📜 Журнал безопасности</h3>
+        <p>История действий пользователей и процессов системы.</p>
+    </a>
+    {% else %}
+    <div class="module-card">
+        <h3>🔒 Ограниченный доступ</h3>
+        <p>
+            Гостевой пользователь может просматривать только главную страницу
+            и общую панель. Для анализа CSV нужна роль researcher или admin.
+        </p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

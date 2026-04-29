@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="dashboard-header">
+    <div>
+        <h1>Панель управления</h1>
+        <p>
+            Добро пожаловать, <strong>{{ username }}</strong>.
+            Ваша роль: <strong>{{ role_label }}</strong>.
+        </p>
+    </div>
+
+    {% if role == "admin" %}
+    <form method="post" action="/security-data/clear-all">
+        <button type="submit" class="danger-btn">
+            Очистить все данные безопасности
+        </button>
+    </form>
+    {% endif %}
+</section>
+
+{% if role == "guest" %}
+<div class="panel-card">
+    <h2>Гостевой доступ</h2>
+    <p>
+        Вы вошли как гость. Вам доступна только общая информация о платформе.
+        Импорт CSV, просмотр событий, предсказаний, угроз, мониторинг и журнал безопасности
+        доступны только исследователю или администратору.
+    </p>
+</div>
+
+<div class="module-grid">
+    <div class="module-card">
+        <h3>🔒 Ограничение доступа</h3>
+        <p>Гость не может просматривать данные безопасности и результаты анализа.</p>
+    </div>
+
+    <div class="module-card">
+        <h3>📊 Назначение системы</h3>
+        <p>Платформа предназначена для обнаружения кибератак на основе ИИ.</p>
+    </div>
+
+    <div class="module-card">
+        <h3>🛡️ Роли</h3>
+        <p>Для анализа данных нужна роль researcher или admin.</p>
+    </div>
+</div>
+{% else %}
+
+<div class="stats-grid">
+    {% if role == "admin" %}
+    <div class="stat-card">
+        <span>Пользователи</span>
+        <strong>{{ total_users }}</strong>
+    </div>
+    {% endif %}
+
+    <div class="stat-card">
+        <span>События</span>
+        <strong>{{ total_events }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Предсказания</span>
+        <strong>{{ total_predictions }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Предупреждения</span>
+        <strong>{{ total_alerts }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Критические угрозы</span>
+        <strong>{{ critical_alerts }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Мониторинг</span>
+        <strong>{{ monitoring_status }}</strong>
+    </div>
+</div>
+
+<div class="panel-grid">
+    <div class="panel-card">
+        <h2>Состояние системы</h2>
+
+        <table class="log-table">
+            <tbody>
+                <tr>
+                    <td>База данных</td>
+                    <td><span class="badge badge-processed">{{ database_status }}</span></td>
+                </tr>
+                <tr>
+                    <td>ML-модель</td>
+                    <td><span class="badge badge-medium">{{ model_status }}</span></td>
+                </tr>
+                <tr>
+                    <td>Email-модуль</td>
+                    <td><span class="badge badge-processed">{{ email_status }}</span></td>
+                </tr>
+                <tr>
+                    <td>Внешний API</td>
+                    <td><span class="badge badge-processed">{{ api_status }}</span></td>
+                </tr>
+                <tr>
+                    <td>Мониторинг</td>
+                    <td><span class="badge badge-new">{{ monitoring_status }}</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel-card">
+        <h2>Последние предупреждения</h2>
+
+        {% if latest_alerts %}
+        <div class="table-wrap">
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Тип</th>
+                        <th>Уровень</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for alert in latest_alerts %}
+                    <tr>
+                        <td>{{ alert.id }}</td>
+                        <td>{{ alert.alert_type }}</td>
+                        <td>
+                            <span class="badge badge-{{ alert.severity }}">
+                                {{ alert.severity_label }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p>Предупреждений пока нет.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="panel-grid" style="margin-top: 20px;">
+    <div class="panel-card">
+        <h2>Последние события</h2>
+
+        {% if latest_external_events %}
+        <div class="table-wrap">
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Источник</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in latest_external_events %}
+                    <tr>
+                        <td>{{ event.id }}</td>
+                        <td>{{ event.source_name }}</td>
+                        <td>
+                            <span class="badge badge-{{ event.status }}">
+                                {{ event.status_label }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p>Событий пока нет.</p>
+        {% endif %}
+    </div>
+
+    <div class="panel-card">
+        <h2>Последние предсказания</h2>
+
+        {% if latest_predictions %}
+        <div class="table-wrap">
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Событие</th>
+                        <th>Риск</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prediction in latest_predictions %}
+                    <tr>
+                        <td>{{ prediction.id }}</td>
+                        <td>#{{ prediction.event_id }}</td>
+                        <td>
+                            <span class="badge badge-{{ prediction.risk_level }}">
+                                {{ prediction.risk_level_label }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p>Предсказаний пока нет.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if role == "admin" %}
+<div style="margin-top: 20px;">
+    <div class="panel-card">
+        <div class="card-title-row">
+            <div>
+                <h2>Последние действия системы</h2>
+                <p class="muted-text">
+                    Последние операции пользователей и автоматических процессов.
+                </p>
+            </div>
+
+            <a href="/logs" class="secondary-link">
+                Открыть полный журнал
+            </a>
+        </div>
+
+        {% if recent_logs %}
+        <div class="table-wrap">
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>Время</th>
+                        <th>Действие</th>
+                        <th>Описание</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                    <tr>
+                        <td>{{ log.timestamp }}</td>
+                        <td><strong>{{ log.action }}</strong></td>
+                        <td class="payload-cell">{{ log.details }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p>Логи пока отсутствуют.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}
